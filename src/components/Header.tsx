@@ -30,6 +30,7 @@ export function Header() {
     if (!open) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    window.dispatchEvent(new CustomEvent("kc:scroll-lock", { detail: true }));
     closeRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpen(false);
@@ -38,6 +39,7 @@ export function Header() {
     const menuButton = menuRef.current;
     return () => {
       document.body.style.overflow = prevOverflow;
+      window.dispatchEvent(new CustomEvent("kc:scroll-lock", { detail: false }));
       window.removeEventListener("keydown", onKey);
       menuButton?.focus();
     };
