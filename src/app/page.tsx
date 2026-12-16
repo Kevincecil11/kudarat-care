@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { CategoryTabs } from "@/components/CategoryTabs";
+import { DemoLink } from "@/components/DemoLink";
 import { Icon } from "@/components/Icon";
 import { JournalCard } from "@/components/JournalCard";
 import { JsonLd } from "@/components/JsonLd";
@@ -36,12 +36,12 @@ export default async function HomePage() {
             </h1>
             <p>Skin, hair and a little guidance.</p>
             <div className="hero__cta">
-              <Link href="/shop" className="btn btn-primary">
+              <DemoLink href="/shop" className="btn btn-primary">
                 Shop the range
-              </Link>
-              <Link href="/consult" className="link">
+              </DemoLink>
+              <DemoLink href="/consult" className="link">
                 Consult a doctor <Icon name="arrow" size={16} />
-              </Link>
+              </DemoLink>
             </div>
           </div>
         </div>
@@ -62,9 +62,9 @@ export default async function HomePage() {
         <div className="wrap">
           <div className="section__head">
             <h2>Your everyday essentials</h2>
-            <Link href="/shop" className="link">
+            <DemoLink href="/shop" className="link">
               Visit the shop <Icon name="arrow" size={16} />
-            </Link>
+            </DemoLink>
           </div>
           <CategoryTabs tabs={tabs} />
         </div>
@@ -76,9 +76,9 @@ export default async function HomePage() {
           <p className="eyebrow">Consult a Doctor</p>
           <h2>A little guidance goes a long way.</h2>
           <p>Share a few details about your skin or hair, and {site.clinic.name} will get in touch on WhatsApp.</p>
-          <Link href="/consult" className="btn btn-primary">
+          <DemoLink href="/consult" className="btn btn-primary">
             Request a consultation <Icon name="arrow" size={16} />
-          </Link>
+          </DemoLink>
         </div>
       </section>
 
@@ -104,9 +104,9 @@ export default async function HomePage() {
             ))}
           </ol>
           <div className="center">
-            <Link href="/rewards" className="link">
+            <DemoLink href="/rewards" className="link">
               How {r.name} works <Icon name="arrow" size={16} />
-            </Link>
+            </DemoLink>
           </div>
         </div>
       </section>
@@ -115,9 +115,9 @@ export default async function HomePage() {
         <div className="wrap">
           <div className="section__head">
             <h2>Kind words</h2>
-            <Link href="/reviews" className="link">
+            <DemoLink href="/reviews" className="link">
               All reviews <Icon name="arrow" size={16} />
-            </Link>
+            </DemoLink>
           </div>
           <div className="grid-3">
             {reviews.slice(0, 3).map((rv) => (
@@ -131,9 +131,9 @@ export default async function HomePage() {
         <div className="wrap">
           <div className="section__head">
             <h2>Kudarat Care Journal</h2>
-            <Link href="/journal" className="link">
+            <DemoLink href="/journal" className="link">
               Read the Journal <Icon name="arrow" size={16} />
-            </Link>
+            </DemoLink>
           </div>
           <div className="grid-journal">
             {posts.slice(0, 3).map((p) => (
@@ -176,9 +176,9 @@ export default async function HomePage() {
               <p className="eyebrow">For consultants, retailers and bulk buyers</p>
               <h2>Bring KudaratCare to your customers.</h2>
             </div>
-            <Link href="/bulk-orders" className="btn btn-primary">
+            <DemoLink href="/bulk-orders" className="btn btn-primary">
               Enquire about bulk pricing
-            </Link>
+            </DemoLink>
           </div>
         </div>
       </section>

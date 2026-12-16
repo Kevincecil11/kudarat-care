@@ -3,10 +3,12 @@ import type { Product } from "@/lib/types";
 import { CartProvider } from "./cart/CartProvider";
 import { Header } from "./Header";
 import { Footer } from "./Footer";
+import { SmoothScroll } from "./SmoothScroll";
 
 export function SiteShell({ products, children }: { products: Product[]; children: ReactNode }) {
   return (
     <CartProvider products={products}>
+      <SmoothScroll />
       <a className="skip" href="#main">
         Skip to content
       </a>

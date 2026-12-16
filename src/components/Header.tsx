@@ -1,10 +1,10 @@
 "use client";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { nav } from "@/lib/site";
 import { useCart } from "./cart/CartProvider";
 import { Brand } from "./Brand";
+import { DemoLink } from "./DemoLink";
 import { Icon } from "./Icon";
 
 export function Header() {
@@ -57,27 +57,27 @@ export function Header() {
         >
           <Icon name="menu" size={22} />
         </button>
-        <Link href="/" className="hdr__brand" aria-label="KudaratCare home">
+        <DemoLink href="/" className="hdr__brand" aria-label="KudaratCare home">
           <Brand />
-        </Link>
+        </DemoLink>
         <nav className="nav" aria-label="Main">
           {nav.map((item) => (
-            <Link key={item.href} href={item.href} className={isActive(item.href) ? "is-active" : undefined} aria-current={isActive(item.href) ? "page" : undefined}>
+            <DemoLink key={item.href} href={item.href} className={isActive(item.href) ? "is-active" : undefined} aria-current={isActive(item.href) ? "page" : undefined}>
               {item.label}
-            </Link>
+            </DemoLink>
           ))}
         </nav>
         <div className="hdr__actions">
-          <Link href="/shop" className="icon-btn hdr__search" aria-label="Search products">
+          <DemoLink href="/shop" className="icon-btn hdr__search" aria-label="Search products">
             <Icon name="search" />
-          </Link>
-          <Link href="/account" className="icon-btn" aria-label="Your account">
+          </DemoLink>
+          <DemoLink href="/account" className="icon-btn" aria-label="Your account">
             <Icon name="user" />
-          </Link>
-          <Link href="/cart" className="icon-btn" aria-label={`Bag, ${count} item${count === 1 ? "" : "s"}`}>
+          </DemoLink>
+          <DemoLink href="/cart" className="icon-btn" aria-label={`Bag, ${count} item${count === 1 ? "" : "s"}`}>
             <Icon name="bag" />
             {count > 0 ? <span className="badge">{count}</span> : null}
-          </Link>
+          </DemoLink>
         </div>
       </div>
 
@@ -89,18 +89,18 @@ export function Header() {
             <Icon name="close" size={22} />
           </button>
         </div>
-        <nav className="drawer__nav" aria-label="Mobile">
+        <nav className="drawer__nav" aria-label="Mobile" data-lenis-prevent>
           {[{ href: "/", label: "Home" }, ...nav, { href: "/reviews", label: "Reviews" }, { href: "/bulk-orders", label: "Bulk & consultants" }].map((item) => (
-            <Link key={item.href} href={item.href} aria-current={pathname === item.href ? "page" : undefined}>
+            <DemoLink key={item.href} href={item.href} aria-current={pathname === item.href ? "page" : undefined}>
               {item.label}
               <Icon name="arrow" size={18} />
-            </Link>
+            </DemoLink>
           ))}
         </nav>
         <div className="drawer__ft">
-          <Link href="/account" className="btn btn-primary btn-block">
+          <DemoLink href="/account" className="btn btn-primary btn-block">
             My account
-          </Link>
+          </DemoLink>
         </div>
       </div>
     </header>

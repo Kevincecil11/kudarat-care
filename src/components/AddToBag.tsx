@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { isRouteEnabled } from "@/lib/demo";
 import { useCart } from "./cart/CartProvider";
 import { Icon } from "./Icon";
 
@@ -10,6 +11,7 @@ export function AddToBag({ slug, stock }: { slug: string; stock: number }) {
   const [qty, setQty] = useState(1);
   const soldOut = stock <= 0;
   const max = Math.max(1, Math.min(stock, 10));
+  const checkoutEnabled = isRouteEnabled("/checkout");
 
   if (soldOut) {
     return (
@@ -41,16 +43,22 @@ export function AddToBag({ slug, stock }: { slug: string; stock: number }) {
           Add to bag
         </button>
       </div>
-      <button
-        type="button"
-        className="btn btn-ghost btn-block"
-        onClick={() => {
-          add(slug, qty, { silent: true });
-          router.push("/checkout");
-        }}
-      >
-        Buy now
-      </button>
+      {checkoutEnabled ? (
+        <button
+          type="button"
+          className="btn btn-ghost btn-block"
+          onClick={() => {
+            add(slug, qty, { silent: true });
+            router.push("/checkout");
+          }}
+        >
+          Buy now
+        </button>
+      ) : (
+        <button type="button" className="btn btn-ghost btn-block is-locked" disabled aria-disabled="true" title="In progress">
+          Buy now
+        </button>
+      )}
     </div>
   );
 }

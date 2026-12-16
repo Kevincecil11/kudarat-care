@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AddToBag } from "@/components/AddToBag";
+import { DemoLink } from "@/components/DemoLink";
 import { Icon } from "@/components/Icon";
 import { JsonLd } from "@/components/JsonLd";
 import { Photo } from "@/components/Photo";
@@ -49,14 +49,14 @@ export default async function ProductPage({ params }: Params) {
           <nav className="crumbs" aria-label="Breadcrumb">
             <ol>
               <li>
-                <Link href="/">Home</Link>
+                <DemoLink href="/">Home</DemoLink>
               </li>
               <li>
-                <Link href="/shop">Shop</Link>
+                <DemoLink href="/shop">Shop</DemoLink>
               </li>
               {category ? (
                 <li>
-                  <Link href={`/shop/${category.slug}`}>{category.name}</Link>
+                  <DemoLink href={`/shop/${category.slug}`}>{category.name}</DemoLink>
                 </li>
               ) : null}
               <li>
@@ -118,7 +118,7 @@ export default async function ProductPage({ params }: Params) {
                   <summary>Shipping & returns</summary>
                   <p>
                     Free shipping on orders above {formatINR(site.shipping.freeAbove)}. Delivery in {site.shipping.deliveryEstimate}. See our{" "}
-                    <Link href="/policies/refund-policy">return & refund policy</Link>.
+                    <DemoLink href="/policies/refund-policy">return & refund policy</DemoLink>.
                   </p>
                 </details>
               </div>
@@ -132,9 +132,9 @@ export default async function ProductPage({ params }: Params) {
         <div className="wrap">
           <div className="section__head">
             <h2 id="reviews-title">Reviews</h2>
-            <Link href="/reviews#write" className="link">
+            <DemoLink href="/reviews#write" className="link">
               Write a review <Icon name="arrow" size={16} />
-            </Link>
+            </DemoLink>
           </div>
           {reviews.length ? (
             <div className="grid-3">

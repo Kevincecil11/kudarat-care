@@ -35,7 +35,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#FAF7F1",
+  themeColor: "#F9F6F1",
 };
 
 const gaId = process.env.NEXT_PUBLIC_GA_ID;

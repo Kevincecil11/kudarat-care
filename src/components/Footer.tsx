@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { site } from "@/lib/site";
 import { Brand } from "./Brand";
+import { DemoLink } from "./DemoLink";
 import { Icon } from "./Icon";
 
 const columns = [
@@ -45,9 +45,9 @@ export function Footer() {
       <div className="wrap">
         <div className="ft__grid">
           <div className="ft__brand">
-            <Link href="/" aria-label="KudaratCare home">
+            <DemoLink href="/" aria-label="KudaratCare home">
               <Brand />
-            </Link>
+            </DemoLink>
             <p>
               {site.tagline}
               <br />
@@ -73,7 +73,7 @@ export function Footer() {
               <ul>
                 {col.links.map((l) => (
                   <li key={l.href}>
-                    <Link href={l.href}>{l.label}</Link>
+                    <DemoLink href={l.href}>{l.label}</DemoLink>
                   </li>
                 ))}
               </ul>
@@ -83,8 +83,8 @@ export function Footer() {
         <div className="ft__bottom">
           <span>© {new Date().getFullYear()} {site.legalName}. All rights reserved.</span>
           <span className="ft__legal">
-            <Link href="/policies/privacy-policy">Privacy</Link>
-            <Link href="/policies/terms-and-conditions">Terms</Link>
+            <DemoLink href="/policies/privacy-policy">Privacy</DemoLink>
+            <DemoLink href="/policies/terms-and-conditions">Terms</DemoLink>
           </span>
         </div>
         {site.isPreview ? (
