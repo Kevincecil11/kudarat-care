@@ -1,8 +1,9 @@
-// 20% demo mode: keep Home, Shop (including categories and product pages), and Consult a Doctor clickable.
-// Flip DEMO_20_MODE to false when ready to unlock all completed pages.
+// Staged demo mode: keep Home, Shop (categories and product pages), Consult a Doctor,
+// Journal (and articles), and KC Circle Rewards clickable.
+// Flip DEMO_20_MODE to false when ready to unlock all remaining pages.
 export const DEMO_20_MODE = true;
 
-const ENABLED_PREFIXES = ["/shop", "/products", "/consult"];
+const ENABLED_PREFIXES = ["/shop", "/products", "/consult", "/journal", "/rewards"];
 
 export function isRouteEnabled(href: string): boolean {
   if (!DEMO_20_MODE) return true;

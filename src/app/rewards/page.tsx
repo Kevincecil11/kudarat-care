@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { DemoLink } from "@/components/DemoLink";
 import { Icon } from "@/components/Icon";
 import { PageHero } from "@/components/PageHero";
 import { site } from "@/lib/site";
@@ -54,12 +54,12 @@ export default function RewardsPage() {
             ))}
           </div>
           <div className="form__actions">
-            <Link href="/account" className="btn btn-primary">
+            <DemoLink href="/account" className="btn btn-primary">
               Join {r.name}
-            </Link>
-            <Link href="/shop" className="btn btn-ghost">
+            </DemoLink>
+            <DemoLink href="/shop" className="btn btn-ghost">
               Start shopping
-            </Link>
+            </DemoLink>
           </div>
         </div>
       </section>
