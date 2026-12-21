@@ -1,0 +1,72 @@
+/* KudaratCare premium polish layer.
+   Typography detail, entrances, depth and micro-interactions only.
+   No colour, layout or typeface changes: everything uses the existing tokens. */
+
+/* 1. Type rendering: the "Framer feel" is mostly here */
+html { -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; font-kerning: normal; font-optical-sizing: auto; scrollbar-width: thin; scrollbar-color: rgba(34, 63, 55, 0.28) transparent; }
+body { font-feature-settings: "kern" 1, "liga" 1, "calt" 1; letter-spacing: -0.006em; }
+::selection { background: var(--summerwood); color: var(--deep); }
+
+/* Display type: tracking tightens as size grows, leading tightens, lines balance */
+h1 { line-height: 1.04; letter-spacing: -0.052em; }
+.hero h1 { line-height: 1.02; letter-spacing: -0.056em; }
+h2 { line-height: 1.1; letter-spacing: -0.042em; }
+h3 { line-height: 1.28; letter-spacing: -0.022em; }
+p, li, .lead, .pcard__title, .jcard__excerpt { text-wrap: pretty; }
+.lead, .hero__copy > p { letter-spacing: -0.014em; }
+.eyebrow { font-size: 12px; letter-spacing: 0.14em; }
+.price, .price__now, .price__mrp, .price__off, .badge, .step__n, .stat b, .points-card__value, .qty output, .summary dd, .pcard__tag { font-variant-numeric: tabular-nums; }
+.price__now { letter-spacing: -0.01em; }
+
+/* 2. Entrances: soft blur-in, the signature Framer and Webflow move */
+@keyframes kc-rise { from { opacity: 0; transform: translate3d(0, 18px, 0); filter: blur(8px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes kc-fade { from { opacity: 0; } to { opacity: 1; } }
+.hero__copy > * { animation: kc-rise 1s var(--ease) both; }
+.hero__copy > p { animation-delay: 0.1s; }
+.hero__copy > .hero__cta { animation-delay: 0.2s; }
+.hero__media { animation: kc-fade 1.4s var(--ease) both; }
+.phero .crumbs, .phero h1, .phero .lead { animation: kc-rise 0.9s var(--ease) both; }
+.phero h1 { animation-delay: 0.06s; }
+.phero .lead { animation-delay: 0.14s; }
+
+/* 3. Buttons: inner highlight, layered shadow, tactile press */
+.btn { transition: transform 0.25s var(--ease), background-color 0.25s var(--ease), box-shadow 0.35s var(--ease), border-color 0.25s var(--ease), color 0.25s var(--ease); letter-spacing: -0.005em; -webkit-tap-highlight-color: transparent; }
+.btn-primary { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 1px 2px rgba(22, 43, 37, 0.18); }
+.btn-light { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 1px 2px rgba(22, 43, 37, 0.12); }
+.btn:active:not(:disabled):not(.is-locked) { transform: scale(0.98); transition-duration: 0.08s; }
+.quick-add:active:not(:disabled) { transform: scale(0.92); }
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 12px 26px -10px rgba(22, 43, 37, 0.38), 0 2px 6px rgba(22, 43, 37, 0.12); }
+  .btn-light:hover { transform: translateY(-1px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 12px 26px -12px rgba(22, 43, 37, 0.3); }
+  .btn-ghost:hover { background: rgba(34, 63, 55, 0.04); }
+}
+
+/* 4. Depth: hairline image frames and soft layered card shadows */
+.jcard__media { position: relative; }
+.pcard__media::after, .jcard__media::after, .consult__photo::after, .about-intro__img::after, .article__img::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(34, 63, 55, 0.07); pointer-events: none; z-index: 1; }
+.photo img { transition: transform 1.1s cubic-bezier(0.16, 1, 0.3, 1); }
+.card { box-shadow: 0 1px 2px rgba(22, 43, 37, 0.04), 0 10px 28px -14px rgba(22, 43, 37, 0.12); }
+.step, .rcard, .values-grid li, .contact__list li, .advisor { transition: box-shadow 0.4s var(--ease), border-color 0.4s var(--ease); }
+html body .reveal-ready { transition: opacity 0.7s var(--ease) var(--reveal-delay, 0ms), transform 0.7s var(--ease) var(--reveal-delay, 0ms), box-shadow 0.4s var(--ease), border-color 0.4s var(--ease); }
+@media (hover: hover) and (pointer: fine) {
+  .step:hover, .rcard:hover, .values-grid li:hover, .contact__list li:hover, .advisor:hover { box-shadow: 0 1px 2px rgba(22, 43, 37, 0.04), 0 20px 44px -20px rgba(22, 43, 37, 0.24); border-color: var(--line-2); }
+}
+
+/* 5. Header, nav, links and tabs: calmer, more deliberate states */
+.hdr.is-scrolled { box-shadow: 0 1px 0 rgba(34, 63, 55, 0.06), 0 10px 30px -14px rgba(22, 43, 37, 0.14); }
+.nav a { transition: color 0.25s var(--ease); }
+.nav a:hover { color: var(--teal); }
+.nav a::after { height: 1.5px; }
+.pcard__title a, .jcard__title a, .ft li a, .crumbs a { text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.tabs button, .cat-tabs a { transition: color 0.25s var(--ease), border-color 0.25s var(--ease); }
+.tabs button:hover, .cat-tabs a:hover { color: var(--teal); }
+.chip { transition: background 0.25s var(--ease), color 0.25s var(--ease), border-color 0.25s var(--ease); }
+.chip:hover:not(.is-active) { border-color: var(--teal); }
+.details summary { transition: color 0.25s var(--ease); }
+.details summary::after { transition: transform 0.35s var(--ease); }
+
+/* 6. Forms: quieter resting state, clear hover and focus */
+.input { transition: border-color 0.25s var(--ease), box-shadow 0.25s var(--ease), background-color 0.25s var(--ease); }
+.input:hover:not(:focus) { border-color: rgba(34, 63, 55, 0.36); }
+.input::placeholder { color: var(--muted); opacity: 0.7; }
+:focus-visible { transition: outline-offset 0.2s var(--ease); }

@@ -4,6 +4,7 @@ import { Manrope, Plus_Jakarta_Sans } from "next/font/google";
 import Script from "next/script";
 import "../../css/logo.css";
 import "./globals.css";
+import "./polish.css";
 import { SiteShell } from "@/components/SiteShell";
 import { JsonLd } from "@/components/JsonLd";
 import { getProducts } from "@/lib/repository";
