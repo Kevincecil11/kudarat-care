@@ -1,0 +1,27 @@
+/* Smooth scroll layer (Lenis). Imported after globals.css and overrides its older scroll rules. */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: clip; }
+.lenis.lenis-smooth iframe { pointer-events: none; }
+
+/* Header: the live backdrop blur was repainted on every scroll frame. A near-opaque fill looks the same and scrolls far smoother. */
+html .hdr { background: rgba(249, 246, 241, 0.97); -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+html .scroll-progress { height: 2px; }
+
+/* Parallax: SmoothScroll writes --py. The scale gives each image headroom so its edges never show, and there is no transition so it never lags behind the scroll. */
+html .hero__media img, html .split__media img { transition: none !important; transform: none; will-change: auto; }
+@media (min-width: 761px) and (prefers-reduced-motion: no-preference) {
+  html .hero__media img { transform: translate3d(0, var(--py, 0px), 0) scale(1.08); will-change: transform; }
+  html .split__media img { transform: translate3d(0, var(--py, 0px), 0) scale(1.1); will-change: transform; }
+}
+
+/* Scroll reveals: shorter travel, GPU layer only while waiting to reveal. */
+html .reveal-ready { opacity: 0; transform: translate3d(0, 16px, 0); transition: opacity 0.7s var(--ease) var(--reveal-delay, 0ms), transform 0.7s var(--ease) var(--reveal-delay, 0ms); will-change: auto; }
+html .reveal-ready:not(.is-revealed) { will-change: opacity, transform; }
+html .reveal-ready.is-revealed { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  html .reveal-ready { opacity: 1 !important; transform: none !important; }
+}

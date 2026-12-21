@@ -2,78 +2,131 @@
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import Lenis from "lenis";
+import "./smooth-scroll.css";
 
-const REVEAL_SELECTOR = ".section__head, .pcard, .step, .rcard, .jcard, .split__copy, .cta-band, .mini-steps li, .consult .card";
+const REVEAL_SELECTOR =
+  ".section__head, .pcard, .step, .rcard, .jcard, .split__copy, .cta-band, .mini-steps li, .consult .card, .values-grid li, .contact__list li, .advisor";
+
+// Scale values must match smooth-scroll.css so every image keeps headroom and no edge ever shows.
+const PARALLAX = [
+  { selector: ".hero__media", scale: 1.08, speed: 0.12, anchor: "top" as const },
+  { selector: ".split__media", scale: 1.1, speed: 0.12, anchor: "center" as const },
+];
+
+type Layer = { el: HTMLElement; top: number; height: number; max: number; speed: number; anchor: "top" | "center"; last: number };
+
+const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
 
 export function SmoothScroll() {
   const pathname = usePathname();
   const lenisRef = useRef<Lenis | null>(null);
   const progressRef = useRef<HTMLDivElement>(null);
+  const refreshRef = useRef<() => void>(() => {});
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const wide = window.matchMedia("(min-width: 761px)");
 
+    // lerp 0.1 is Lenis's tuned default: smooth but responsive. 1:1 wheel speed so it never feels sluggish.
+    // Touch stays native (syncTouch off), which is what feels right on iPhone, iPad and Android.
     const lenis = new Lenis({
-      lerp: 0.075,
-      wheelMultiplier: 0.85,
+      lerp: 0.1,
+      wheelMultiplier: 1,
       smoothWheel: true,
-      touchMultiplier: 1.4,
+      syncTouch: false,
       autoRaf: true,
       anchors: { offset: -96 },
+      // Let inner scroll areas (mobile menu, text boxes, wide tables) scroll on their own.
+      prevent: (node: HTMLElement) => node.matches(".drawer, .drawer__nav, textarea, select, .table-wrap"),
     });
 
-    const updateScrollFx = (scrollY: number, limit: number) => {
-      const progress = limit > 0 ? Math.min(1, Math.max(0, scrollY / limit)) : 0;
+    let layers: Layer[] = [];
+    let vh = window.innerHeight;
+
+    // All layout reads happen here, once per resize or route change, never inside the scroll loop.
+    const measure = () => {
+      vh = window.innerHeight;
+      const y = window.scrollY;
+      layers.forEach((l) => l.el.style.removeProperty("--py"));
+      layers = [];
+      if (wide.matches) {
+        PARALLAX.forEach(({ selector, scale, speed, anchor }) => {
+          document.querySelectorAll<HTMLElement>(selector).forEach((box) => {
+            const img = box.querySelector<HTMLElement>("img");
+            if (!img) return;
+            const rect = box.getBoundingClientRect();
+            const max = Math.max(0, (rect.height * (scale - 1)) / 2 - 2);
+            layers.push({ el: img, top: rect.top + y, height: rect.height, max, speed, anchor, last: Number.NaN });
+          });
+        });
+      }
+      render(lenis.scroll, lenis.limit);
+    };
+
+    // Writes only, no DOM reads, so the browser never has to re-calculate layout mid-frame.
+    const render = (scroll: number, limit: number) => {
       if (progressRef.current) {
-        progressRef.current.style.transform = `scaleX(${progress})`;
+        progressRef.current.style.transform = `scaleX(${limit > 0 ? clamp(scroll / limit, 0, 1) : 0})`;
       }
-
-      const vh = window.innerHeight || 800;
-      const heroImg = document.querySelector<HTMLElement>(".hero__media img");
-      if (heroImg && scrollY < vh * 1.4) {
-        const shift = Math.min(48, scrollY * 0.08);
-        heroImg.style.transform = `translate3d(0, ${shift.toFixed(2)}px, 0) scale(1.06)`;
+      for (const l of layers) {
+        if (l.top > scroll + vh + 80 || l.top + l.height < scroll - 80) continue;
+        const raw = l.anchor === "top" ? (scroll - l.top) * l.speed : (scroll + vh / 2 - (l.top + l.height / 2)) * l.speed;
+        const shift = Math.round(clamp(raw, l.anchor === "top" ? 0 : -l.max, l.max) * 10) / 10;
+        if (shift !== l.last) {
+          l.el.style.setProperty("--py", `${shift}px`);
+          l.last = shift;
+        }
       }
+    };
 
-      document.querySelectorAll<HTMLElement>(".split__media").forEach((box) => {
-        const img = box.querySelector<HTMLElement>("img");
-        if (!img) return;
-        const rect = box.getBoundingClientRect();
-        if (rect.bottom < -60 || rect.top > vh + 60) return;
-        const norm = (rect.top + rect.height * 0.5 - vh * 0.5) / vh;
-        const shift = Math.max(-28, Math.min(28, norm * -36));
-        img.style.transform = `translate3d(0, ${shift.toFixed(2)}px, 0) scale(1.08)`;
+    lenis.on("scroll", (l: Lenis) => render(l.scroll, l.limit));
+
+    let raf = 0;
+    const refresh = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        lenis.resize();
+        measure();
       });
     };
 
-    lenis.on("scroll", ({ scroll, limit }) => {
-      updateScrollFx(scroll, limit);
-    });
-
     const onLock = (e: Event) => {
-      const locked = (e as CustomEvent<boolean>).detail;
-      if (locked) lenis.stop();
+      if ((e as CustomEvent<boolean>).detail) lenis.stop();
       else lenis.start();
     };
+
+    const ro = new ResizeObserver(refresh);
+    const main = document.getElementById("main");
+    if (main) ro.observe(main);
+    window.addEventListener("resize", refresh);
+    window.addEventListener("load", refresh);
     window.addEventListener("kc:scroll-lock", onLock);
+    wide.addEventListener("change", refresh);
 
     lenisRef.current = lenis;
-    updateScrollFx(window.scrollY, document.documentElement.scrollHeight - window.innerHeight);
+    refreshRef.current = refresh;
+    refresh();
 
     return () => {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      window.removeEventListener("resize", refresh);
+      window.removeEventListener("load", refresh);
       window.removeEventListener("kc:scroll-lock", onLock);
+      wide.removeEventListener("change", refresh);
+      layers.forEach((l) => l.el.style.removeProperty("--py"));
       lenis.destroy();
       lenisRef.current = null;
+      refreshRef.current = () => {};
     };
   }, []);
 
   useEffect(() => {
-    lenisRef.current?.scrollTo(0, { immediate: true });
-    if (progressRef.current) progressRef.current.style.transform = "scaleX(0)";
+    // New page: stop any glide still running from the last page, start at the top, re-measure.
+    const lenis = lenisRef.current;
+    if (lenis && !window.location.hash) lenis.scrollTo(0, { immediate: true, force: true });
+    refreshRef.current();
 
-    if (typeof window === "undefined") return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const nodes = Array.from(document.querySelectorAll<HTMLElement>(REVEAL_SELECTOR));
@@ -86,7 +139,7 @@ export function SmoothScroll() {
       const rect = el.getBoundingClientRect();
       if (rect.top > vh * 0.94) {
         el.classList.add("reveal-ready");
-        el.style.setProperty("--reveal-delay", `${(idx % 4) * 65}ms`);
+        el.style.setProperty("--reveal-delay", `${(idx % 4) * 60}ms`);
         pending.push(el);
       } else {
         el.classList.remove("reveal-ready");
@@ -100,9 +153,8 @@ export function SmoothScroll() {
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
-            const target = entry.target as HTMLElement;
-            target.classList.add("is-revealed");
-            io.unobserve(target);
+            entry.target.classList.add("is-revealed");
+            io.unobserve(entry.target);
           }
         });
       },
