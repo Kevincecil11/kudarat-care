@@ -1,7 +1,6 @@
-// Staged demo mode: keep Home, Shop (categories and product pages), Consult a Doctor,
-// Journal (and articles), KC Circle Rewards, About, and Contact clickable.
-// Flip DEMO_20_MODE to false when ready to unlock all remaining pages.
-export const DEMO_20_MODE = true;
+// Staged demo mode is OFF: the client has paid, so every page is live.
+// Set DEMO_20_MODE back to true (and edit ENABLED_PREFIXES) only if a page needs to be hidden again.
+export const DEMO_20_MODE = false;
 
 const ENABLED_PREFIXES = ["/shop", "/products", "/consult", "/journal", "/rewards", "/about", "/contact"];
 
