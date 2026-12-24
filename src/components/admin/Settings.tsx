@@ -118,10 +118,22 @@ export function Settings({ db, flash }: SectionProps) {
     const form = e.currentTarget;
     const email = String(new FormData(form).get("email") ?? "").trim().toLowerCase();
     if (!email) return;
+    if (admins.includes(email)) return flash(`${email} is already an admin`);
     const { error } = await db.from("admin_allowlist").insert({ email });
     if (error) return flash(errText(error));
     form.reset();
     flash(`${email} can now sign in to the admin`);
+    await load();
+  };
+
+  // Removing an email turns that account back into a normal customer straight away.
+  const removeAdmin = async (email: string) => {
+    const { data: me } = await db.auth.getUser();
+    if (me.user?.email?.toLowerCase() === email) return flash("You cannot remove your own admin access. Ask another admin to do it.");
+    if (!window.confirm(`Remove admin access for ${email}?`)) return;
+    const { error } = await db.from("admin_allowlist").delete().eq("email", email);
+    if (error) return flash(errText(error));
+    flash(`${email} is no longer an admin`);
     await load();
   };
 
@@ -231,7 +243,21 @@ export function Settings({ db, flash }: SectionProps) {
 
       <form className="card form" onSubmit={addAdmin}>
         <h2 className="form__title">Admin access</h2>
-        <p className="muted">These emails get admin access when they sign in: {admins.join(", ") || "none"}.</p>
+        <p className="muted">
+          These emails get full admin access when they sign in at /admin with an emailed login link{admins.length ? ":" : ": none yet."}
+        </p>
+        {admins.length ? (
+          <ul className="plain-list">
+            {admins.map((email) => (
+              <li key={email}>
+                <b>{email}</b>{" "}
+                <button type="button" className="text-btn" onClick={() => void removeAdmin(email)}>
+                  Remove
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : null}
         <div className="form__grid">
           <div className="field">
             <label htmlFor="st-admin">Add an admin email</label>
