@@ -4,6 +4,7 @@ import { site } from "@/lib/site";
 import { useAuth } from "@/lib/supabase/useAuth";
 import { Icon, type IconName } from "../Icon";
 import { SignInForm } from "../account/SignInForm";
+import { Customers } from "./Customers";
 import { Enquiries } from "./Enquiries";
 import { Journal } from "./Journal";
 import { Orders } from "./Orders";
@@ -15,11 +16,12 @@ import { Rewards } from "./Rewards";
 import { Settings } from "./Settings";
 import "../backend.css";
 
-type Section = "overview" | "products" | "orders" | "reviews" | "journal" | "rewards" | "enquiries" | "policies" | "settings";
+type Section = "overview" | "products" | "orders" | "customers" | "reviews" | "journal" | "rewards" | "enquiries" | "policies" | "settings";
 
 const sections: { id: Section; label: string; icon: IconName }[] = [
-  { id: "overview", label: "Overview", icon: "grid" },
+  { id: "overview", label: "Dashboard", icon: "grid" },
   { id: "orders", label: "Orders", icon: "bag" },
+  { id: "customers", label: "Customers", icon: "user" },
   { id: "products", label: "Products & stock", icon: "box" },
   { id: "reviews", label: "Reviews", icon: "star" },
   { id: "enquiries", label: "Enquiries", icon: "inbox" },
@@ -77,7 +79,7 @@ export function AdminDashboard() {
   if (!user) {
     return (
       <div className="auth">
-        <SignInForm title="KudaratCare admin" lead="Sign in with your admin email. We will send you a secure login link." />
+        <SignInForm title="KudaratCare admin" lead="Sign in with your admin email. We will send you a secure login link." allowPassword />
       </div>
     );
   }
@@ -120,6 +122,7 @@ export function AdminDashboard() {
         {section === "overview" ? <Overview {...props} go={go} /> : null}
         {section === "products" ? <Products {...props} /> : null}
         {section === "orders" ? <Orders {...props} /> : null}
+        {section === "customers" ? <Customers {...props} /> : null}
         {section === "reviews" ? <Reviews {...props} /> : null}
         {section === "journal" ? <Journal {...props} /> : null}
         {section === "rewards" ? <Rewards {...props} /> : null}

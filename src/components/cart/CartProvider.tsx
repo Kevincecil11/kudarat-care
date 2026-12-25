@@ -11,6 +11,9 @@ type CartContextValue = {
   count: number;
   subtotal: number;
   ready: boolean;
+  isOpen: boolean;
+  openCart: () => void;
+  closeCart: () => void;
   add: (slug: string, qty?: number, opts?: { silent?: boolean }) => void;
   setQty: (slug: string, qty: number) => void;
   remove: (slug: string) => void;
@@ -24,6 +27,7 @@ const STORAGE_KEY = "kc_cart_v1";
 export function CartProvider({ products, children }: { products: Product[]; children: ReactNode }) {
   const [lines, setLines] = useState<CartLine[]>([]);
   const [ready, setReady] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -64,6 +68,11 @@ export function CartProvider({ products, children }: { products: Product[]; chil
     timer.current = setTimeout(() => setToast(null), 2800);
   }, []);
 
+  const openCart = useCallback(() => setIsOpen(true), []);
+  const closeCart = useCallback(() => setIsOpen(false), []);
+
+  // A normal add opens the slide-out bag so the shopper sees the item, quantity and running total.
+  // Silent adds (quantity steppers, Buy now) just update the numbers.
   const add = useCallback(
     (slug: string, qty = 1, opts?: { silent?: boolean }) => {
       const product = products.find((p) => p.slug === slug);
@@ -73,9 +82,9 @@ export function CartProvider({ products, children }: { products: Product[]; chil
         if (existing) return prev.map((l) => (l.slug === slug ? { ...l, qty: Math.min(product.stock, l.qty + qty) } : l));
         return [...prev, { slug, qty: Math.min(product.stock, qty) }];
       });
-      if (!opts?.silent) notify(`${product.name} added to your bag`);
+      if (!opts?.silent) setIsOpen(true);
     },
-    [products, notify],
+    [products],
   );
 
   const setQty = useCallback(
@@ -106,13 +115,16 @@ export function CartProvider({ products, children }: { products: Product[]; chil
       count: detailed.reduce((n, l) => n + l.qty, 0),
       subtotal: detailed.reduce((n, l) => n + l.lineTotal, 0),
       ready,
+      isOpen,
+      openCart,
+      closeCart,
       add,
       setQty,
       remove,
       clear,
       notify,
     };
-  }, [lines, products, ready, add, setQty, remove, clear, notify]);
+  }, [lines, products, ready, isOpen, openCart, closeCart, add, setQty, remove, clear, notify]);
 
   return (
     <CartContext.Provider value={value}>

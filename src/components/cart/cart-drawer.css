@@ -1,0 +1,47 @@
+/* Slide-out bag, in-card quantity steppers and the bag badge pulse. Site tokens only. */
+.cd-scrim { position: fixed; inset: 0; background: rgba(22, 43, 37, 0.38); opacity: 0; pointer-events: none; transition: opacity 0.35s var(--ease); z-index: 90; }
+.cd-scrim.is-on { opacity: 1; pointer-events: auto; }
+.cd { position: fixed; top: 0; right: 0; bottom: 0; width: min(440px, 100vw); background: var(--paper); z-index: 91; display: flex; flex-direction: column; transform: translateX(102%); transition: transform 0.5s var(--ease); box-shadow: -24px 0 60px -30px rgba(22, 43, 37, 0.45); }
+.cd.is-on { transform: none; }
+.cd__hd { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 22px; border-bottom: 1px solid var(--line); }
+.cd__hd h2 { font-size: 20px; margin: 0; }
+.cd__hd h2 span { color: var(--muted); font-weight: 500; font-variant-numeric: tabular-nums; }
+.cd__meter { padding: 14px 22px; border-bottom: 1px solid var(--line); font-size: 14px; }
+.cd__meter p { margin: 0 0 8px; display: flex; align-items: center; gap: 6px; }
+.cd__bar { display: block; height: 6px; border-radius: 999px; background: var(--sage); overflow: hidden; }
+.cd__bar > span { display: block; height: 100%; background: var(--teal); border-radius: inherit; transition: width 0.5s var(--ease); }
+.cd__body { flex: 1; overflow-y: auto; list-style: none; margin: 0; padding: 4px 22px; overscroll-behavior: contain; }
+.cd__line { display: grid; grid-template-columns: 76px 1fr auto; gap: 14px; padding: 16px 0; border-bottom: 1px solid var(--line); align-items: start; }
+.cd__line:last-child { border-bottom: 0; }
+.cd__img { display: block; width: 76px; aspect-ratio: 1; border-radius: 8px; overflow: hidden; background: var(--ivory); }
+.cd__img .photo, .cd__img img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.cd__name { display: block; font-weight: 600; color: var(--teal); text-decoration: none; line-height: 1.35; }
+.cd__name:hover { text-decoration: underline; text-underline-offset: 3px; }
+.cd__meta { font-size: 13px; color: var(--muted); margin: 2px 0 10px; font-variant-numeric: tabular-nums; }
+.cd__row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.cd__total { font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ink); }
+.cd__ft { border-top: 1px solid var(--line); padding: 16px 22px calc(18px + env(safe-area-inset-bottom)); background: var(--paper); }
+.cd__sum { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; margin: 0 0 12px; font-size: 14px; }
+.cd__sum dt { color: var(--muted); }
+.cd__sum dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.cd__sum .cd__grand { font-size: 17px; font-weight: 700; color: var(--teal); padding-top: 6px; border-top: 1px solid var(--line); }
+.cd__points { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); margin: 0 0 12px; }
+.cd__actions { display: grid; gap: 8px; }
+.cd__empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 32px; text-align: center; color: var(--muted); }
+.cd__empty p { margin: 0 0 6px; }
+
+/* In-card stepper: replaces the + button once an item is in the bag, so the count is always visible. */
+.qstep { display: inline-flex; align-items: center; height: 40px; border-radius: 999px; background: var(--teal); color: var(--paper); box-shadow: 0 6px 16px -10px rgba(22, 43, 37, 0.6); }
+.qstep button { width: 36px; height: 100%; display: grid; place-items: center; background: none; border: 0; color: inherit; cursor: pointer; border-radius: 999px; transition: background-color 0.2s var(--ease); }
+.qstep button:hover:not(:disabled) { background: rgba(255, 255, 255, 0.12); }
+.qstep button:disabled { opacity: 0.4; cursor: not-allowed; }
+.qstep output { min-width: 20px; text-align: center; font-weight: 700; font-size: 14px; font-variant-numeric: tabular-nums; }
+
+/* Bag badge pulses each time the count changes. */
+.badge.is-bump { animation: kc-pulse 0.6s var(--ease); }
+@keyframes kc-pulse { 0% { box-shadow: 0 0 0 0 rgba(212, 178, 139, 0.9); } 100% { box-shadow: 0 0 0 9px rgba(212, 178, 139, 0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .cd, .cd-scrim, .cd__bar > span { transition: none; }
+  .badge.is-bump { animation: none; }
+}

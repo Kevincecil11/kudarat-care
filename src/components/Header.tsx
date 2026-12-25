@@ -9,7 +9,7 @@ import { Icon } from "./Icon";
 
 export function Header() {
   const pathname = usePathname() || "/";
-  const { count } = useCart();
+  const { count, openCart } = useCart();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -76,10 +76,14 @@ export function Header() {
           <DemoLink href="/account" className="icon-btn" aria-label="Your account">
             <Icon name="user" />
           </DemoLink>
-          <DemoLink href="/cart" className="icon-btn" aria-label={`Bag, ${count} item${count === 1 ? "" : "s"}`}>
+          <button type="button" className="icon-btn" aria-label={`Open bag, ${count} item${count === 1 ? "" : "s"}`} aria-haspopup="dialog" onClick={openCart}>
             <Icon name="bag" />
-            {count > 0 ? <span className="badge">{count}</span> : null}
-          </DemoLink>
+            {count > 0 ? (
+              <span key={count} className="badge is-bump">
+                {count}
+              </span>
+            ) : null}
+          </button>
         </div>
       </div>
 

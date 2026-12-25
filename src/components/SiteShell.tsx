@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { Product } from "@/lib/types";
 import { CartProvider } from "./cart/CartProvider";
+import { CartDrawer } from "./cart/CartDrawer";
 import { Header } from "./Header";
 import { Footer } from "./Footer";
 import { SmoothScroll } from "./SmoothScroll";
@@ -17,6 +18,7 @@ export function SiteShell({ products, children }: { products: Product[]; childre
         {children}
       </main>
       <Footer />
+      <CartDrawer />
     </CartProvider>
   );
 }
