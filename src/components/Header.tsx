@@ -17,6 +17,23 @@ export function Header() {
 
   const isActive = (href: string) => pathname === href || pathname.startsWith(href + "/") || (href === "/shop" && pathname.startsWith("/products"));
 
+  // The search icon opens the shop and puts the cursor straight in its search box.
+  const focusShopSearch = () => {
+    const onShop = pathname === "/shop";
+    const stale = onShop ? null : document.querySelector(".search input");
+    let tries = 0;
+    const tick = () => {
+      const input = document.querySelector<HTMLInputElement>(".search input");
+      if (input && input !== stale) {
+        input.focus();
+        return;
+      }
+      if (++tries < 30) window.setTimeout(tick, 80);
+    };
+    if (onShop) tick();
+    else window.setTimeout(tick, 80);
+  };
+
   useEffect(() => setOpen(false), [pathname]);
 
   useEffect(() => {
@@ -70,10 +87,10 @@ export function Header() {
           ))}
         </nav>
         <div className="hdr__actions">
-          <DemoLink href="/shop" className="icon-btn hdr__search" aria-label="Search products">
+          <DemoLink href="/shop" className="icon-btn hdr__search" aria-label="Search products" onClick={focusShopSearch}>
             <Icon name="search" />
           </DemoLink>
-          <DemoLink href="/account" className="icon-btn" aria-label="Your account">
+          <DemoLink href="/account" className="icon-btn hdr__account" aria-label="Your account">
             <Icon name="user" />
           </DemoLink>
           <button type="button" className="icon-btn" aria-label={`Open bag, ${count} item${count === 1 ? "" : "s"}`} aria-haspopup="dialog" onClick={openCart}>

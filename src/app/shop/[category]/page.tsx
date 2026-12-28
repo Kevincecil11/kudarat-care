@@ -8,7 +8,8 @@ import { absoluteUrl } from "@/lib/format";
 
 type Params = { params: Promise<{ category: string }> };
 
-export const dynamicParams = false;
+// New categories render on first visit. The static preview build sets this to false (scripts/static-export-prep.mjs).
+export const dynamicParams = true;
 
 export async function generateStaticParams() {
   return (await getCategories()).map((c) => ({ category: c.slug }));

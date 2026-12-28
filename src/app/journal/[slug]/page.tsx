@@ -12,7 +12,8 @@ import { site } from "@/lib/site";
 
 type Params = { params: Promise<{ slug: string }> };
 
-export const dynamicParams = false;
+// New articles render on first visit. The static preview build sets this to false (scripts/static-export-prep.mjs).
+export const dynamicParams = true;
 
 export async function generateStaticParams() {
   return (await getPosts()).map((p) => ({ slug: p.slug }));

@@ -1,0 +1,38 @@
+/* UX fixes from the 28 Dec QA pass. Site tokens only, no colour or font changes. */
+
+/* Form fields scroll clear of the sticky header when the browser jumps to an invalid one. */
+.input, .check input, .radio-pill input, .rating-input input { scroll-margin-top: calc(var(--hdr) + 28px); scroll-margin-bottom: 96px; }
+
+/* Bag total: one continuous rule above the Total row. */
+.cd .cd__sum { column-gap: 0; }
+.cd .cd__sum dd { padding-left: 12px; }
+
+@media (max-width: 760px) {
+  /* Search stays reachable on phones. */
+  .hdr .hdr__search { display: inline-grid; }
+
+  /* Product photos become a swipeable row with a peek of the next photo. */
+  .pd .pd__gallery {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter);
+    scroll-padding-inline: var(--gutter);
+  }
+  .pd .pd__gallery::-webkit-scrollbar { display: none; }
+  .pd .pd__gallery > * { flex: 0 0 86%; aspect-ratio: 1 / 1; border-radius: 12px; scroll-snap-align: start; }
+  .pd .pd__gallery > :only-child { flex-basis: 100%; }
+}
+
+@media (max-width: 480px) {
+  /* Account lives in the menu on small phones, so the header never crowds. */
+  .hdr .hdr__account { display: none; }
+
+  /* Once an item is in the bag, the card stepper takes its own row so the price never wraps. */
+  .pcard .pcard__row { flex-wrap: wrap; }
+  .pcard .pcard__row .qstep { flex: 1 1 100%; justify-content: space-between; }
+}

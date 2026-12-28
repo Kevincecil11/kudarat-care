@@ -5,6 +5,7 @@ import { CartDrawer } from "./cart/CartDrawer";
 import { Header } from "./Header";
 import { Footer } from "./Footer";
 import { SmoothScroll } from "./SmoothScroll";
+import "./ux-fixes.css";
 
 export function SiteShell({ products, children }: { products: Product[]; children: ReactNode }) {
   return (

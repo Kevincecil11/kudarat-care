@@ -5,6 +5,7 @@
   "description": "KudaratCare storefront: Next.js (App Router) + Supabase + Razorpay",
   "scripts": {
     "dev": "next dev",
+    "prebuild": "node scripts/static-export-prep.mjs",
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit"

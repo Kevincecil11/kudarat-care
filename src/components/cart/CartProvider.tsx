@@ -23,6 +23,10 @@ type CartContextValue = {
 
 const CartContext = createContext<CartContextValue | null>(null);
 const STORAGE_KEY = "kc_cart_v1";
+// Matches the per-product cap the checkout server enforces.
+const MAX_PER_ITEM = 50;
+
+const capFor = (product: Product) => Math.max(1, Math.min(MAX_PER_ITEM, product.stock));
 
 export function CartProvider({ products, children }: { products: Product[]; children: ReactNode }) {
   const [lines, setLines] = useState<CartLine[]>([]);
@@ -31,20 +35,24 @@ export function CartProvider({ products, children }: { products: Product[]; chil
   const [toast, setToast] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  // Restore the saved bag, keeping only whole quantities for products that still exist, one line per product.
   useEffect(() => {
     try {
       const raw = window.localStorage.getItem(STORAGE_KEY);
       const parsed: unknown = raw ? JSON.parse(raw) : [];
       if (Array.isArray(parsed)) {
-        setLines(
-          parsed.filter(
-            (l): l is CartLine =>
-              typeof l?.slug === "string" && typeof l?.qty === "number" && l.qty > 0 && products.some((p) => p.slug === l.slug),
-          ),
-        );
+        const restored: CartLine[] = [];
+        for (const item of parsed as Array<{ slug?: unknown; qty?: unknown } | null>) {
+          const slug = typeof item?.slug === "string" ? item.slug : null;
+          const qty = typeof item?.qty === "number" && Number.isFinite(item.qty) ? Math.floor(item.qty) : 0;
+          const product = slug ? products.find((p) => p.slug === slug) : undefined;
+          if (!product || qty < 1 || restored.some((l) => l.slug === product.slug)) continue;
+          restored.push({ slug: product.slug, qty: Math.min(qty, capFor(product)) });
+        }
+        setLines(restored);
       }
     } catch {
-      /* storage unavailable */
+      /* storage unavailable or corrupted */
     }
     setReady(true);
   }, [products]);
@@ -76,23 +84,30 @@ export function CartProvider({ products, children }: { products: Product[]; chil
   const add = useCallback(
     (slug: string, qty = 1, opts?: { silent?: boolean }) => {
       const product = products.find((p) => p.slug === slug);
-      if (!product || product.stock <= 0) return;
+      if (!product) {
+        // A product published after this page loaded: a refresh picks it up.
+        notify("This item is brand new. Refresh the page to add it to your bag.");
+        return;
+      }
+      if (product.stock <= 0) return;
+      const n = Math.max(1, Math.floor(qty));
       setLines((prev) => {
         const existing = prev.find((l) => l.slug === slug);
-        if (existing) return prev.map((l) => (l.slug === slug ? { ...l, qty: Math.min(product.stock, l.qty + qty) } : l));
-        return [...prev, { slug, qty: Math.min(product.stock, qty) }];
+        if (existing) return prev.map((l) => (l.slug === slug ? { ...l, qty: Math.min(capFor(product), l.qty + n) } : l));
+        return [...prev, { slug, qty: Math.min(capFor(product), n) }];
       });
       if (!opts?.silent) setIsOpen(true);
     },
-    [products],
+    [products, notify],
   );
 
   const setQty = useCallback(
     (slug: string, qty: number) => {
       const product = products.find((p) => p.slug === slug);
       if (!product) return;
+      const n = Math.floor(qty);
       setLines((prev) =>
-        qty <= 0 ? prev.filter((l) => l.slug !== slug) : prev.map((l) => (l.slug === slug ? { ...l, qty: Math.min(product.stock, qty) } : l)),
+        n <= 0 ? prev.filter((l) => l.slug !== slug) : prev.map((l) => (l.slug === slug ? { ...l, qty: Math.min(capFor(product), n) } : l)),
       );
     },
     [products],

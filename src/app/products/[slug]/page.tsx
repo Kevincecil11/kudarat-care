@@ -9,6 +9,7 @@ import { PincodeCheck } from "@/components/PincodeCheck";
 import { Price } from "@/components/Price";
 import { ProductCard } from "@/components/ProductCard";
 import { ReviewCard } from "@/components/ReviewCard";
+import { StickyBuy } from "@/components/StickyBuy";
 import { getCategory, getProduct, getProducts, getRelatedProducts, getReviews } from "@/lib/repository";
 import { absoluteUrl, formatINR, pointsFor } from "@/lib/format";
 import { resolveMedia } from "@/lib/media-resolve";
@@ -16,7 +17,9 @@ import { site } from "@/lib/site";
 
 type Params = { params: Promise<{ slug: string }> };
 
-export const dynamicParams = false;
+// Products added in the admin after the last build render on first visit instead of returning 404.
+// The static preview build sets this to false (scripts/static-export-prep.mjs), because a static export must prebuild every page.
+export const dynamicParams = true;
 
 export async function generateStaticParams() {
   return (await getProducts()).map((p) => ({ slug: p.slug }));
@@ -162,6 +165,8 @@ export default async function ProductPage({ params }: Params) {
           </div>
         </section>
       ) : null}
+
+      <StickyBuy slug={product.slug} name={product.name} price={product.price} mrp={product.mrp} stock={product.stock} />
 
       <JsonLd
         data={[
