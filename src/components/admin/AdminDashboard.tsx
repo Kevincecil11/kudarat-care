@@ -32,7 +32,7 @@ const sections: { id: Section; label: string; icon: IconName }[] = [
 ];
 
 export function AdminDashboard() {
-  const { supabase, session, user, isAdmin, profile, ready, signOut } = useAuth();
+  const { supabase, session, user, isAdmin, profile, ready, profileReady, signOut, reloadProfile } = useAuth();
   const [section, setSection] = useState<Section>("overview");
   const [saved, setSaved] = useState<string | null>(null);
   const [publishing, setPublishing] = useState(false);
@@ -55,10 +55,10 @@ export function AdminDashboard() {
   const flash = (msg: string) => {
     setSaved(msg);
     window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setSaved(null), 3600);
+    timer.current = window.setTimeout(() => setSaved(null), 4200);
   };
 
-  // Rebuilds the live site so new products, articles, policies and settings appear (about a minute).
+  // Rebuilds the live site so settings changes appear everywhere (about a minute).
   const publish = async () => {
     if (site.isPreview) {
       flash("On the preview, run the Private preview workflow on GitHub to refresh the pages.");
@@ -69,13 +69,15 @@ export function AdminDashboard() {
       const res = await fetch("/api/publish", { method: "POST", headers: session ? { Authorization: `Bearer ${session.access_token}` } : {} });
       const body = (await res.json().catch(() => ({}))) as { error?: string };
       flash(res.ok ? "Publishing started. The website updates in about a minute." : body.error ?? "Could not publish right now");
+    } catch {
+      flash("Could not reach the server. Check your connection and try again.");
     } finally {
       setPublishing(false);
     }
   };
 
   if (!supabase) return <div className="card empty">The admin needs the database connection. Add the Supabase keys to this build.</div>;
-  if (!ready || (user && !profile)) return <div className="empty" aria-busy="true">Loading…</div>;
+  if (!ready || (user && !profileReady)) return <div className="empty" aria-busy="true">Loading…</div>;
   if (!user) {
     return (
       <div className="auth">
@@ -86,11 +88,22 @@ export function AdminDashboard() {
   if (!isAdmin) {
     return (
       <div className="card empty">
-        <h2>No admin access</h2>
-        <p className="muted">{user.email} is signed in but is not an admin. Ask the site owner to add this email under Site settings.</p>
-        <button type="button" className="btn btn-ghost" onClick={signOut}>
-          Sign out
-        </button>
+        <h2>{profile ? "No admin access" : "We could not load your account"}</h2>
+        <p className="muted">
+          {profile
+            ? `${user.email} is signed in but is not an admin. Ask the site owner to add this email under Site settings.`
+            : "Check your connection and try again. If this keeps happening, sign out and sign in again."}
+        </p>
+        <div className="form__actions">
+          {!profile ? (
+            <button type="button" className="btn btn-primary" onClick={() => void reloadProfile()}>
+              Try again
+            </button>
+          ) : null}
+          <button type="button" className="btn btn-ghost" onClick={signOut}>
+            Sign out
+          </button>
+        </div>
       </div>
     );
   }

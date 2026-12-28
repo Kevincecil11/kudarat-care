@@ -22,6 +22,8 @@ const TEXT: { id: string; label: string; type?: string }[] = [
   { id: "grievance_officer_phone", label: "Grievance officer phone", type: "tel" },
 ];
 
+const PIN_RE = /^[1-9][0-9]{5}$/;
+
 export function Settings({ db, flash }: SectionProps) {
   const [s, setS] = useState<S | null>(null);
   const [pins, setPins] = useState("");
@@ -36,10 +38,12 @@ export function Settings({ db, flash }: SectionProps) {
       db.from("admin_allowlist").select("email").order("email"),
       db.from("advisors").select("id, name, title, bio, photo, sort_order").order("sort_order"),
     ]);
+    if (a.error) flash(`Could not load settings: ${errText(a.error)}`);
     setS((a.data as S | null) ?? {});
     setPins(((p.data ?? []) as { pincode: string }[]).map((x) => x.pincode).join(", "));
     setAdmins(((al.data ?? []) as { email: string }[]).map((x) => x.email));
     setAdvisors((ad.data ?? []) as Advisor[]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [db]);
 
   useEffect(() => {
@@ -50,6 +54,14 @@ export function Settings({ db, flash }: SectionProps) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     const get = (k: string) => String(f.get(k) ?? "").trim();
+
+    // PIN codes: validate first, so a typo never wipes the list.
+    const tokens = get("pins").split(/[\s,;]+/).filter(Boolean);
+    const bad = tokens.filter((x) => !PIN_RE.test(x));
+    if (bad.length) return flash(`These are not valid 6-digit PIN codes: ${bad.slice(0, 6).join(", ")}`);
+    const list = Array.from(new Set(tokens));
+    if (!list.length && pins.trim() && !window.confirm("The PIN code list is now empty, which means you deliver everywhere in India. Continue?")) return;
+
     const patch: S = {};
     TEXT.forEach((x) => {
       patch[x.id] = get(x.id) || null;
@@ -67,13 +79,19 @@ export function Settings({ db, flash }: SectionProps) {
       if (photo && typeof photo !== "string" && photo.size) patch.founder_photo = await uploadPublic(db, "site-media", "founder", photo);
       const { error } = await db.from("site_settings").update(patch).eq("id", 1);
       if (error) throw error;
-      // PIN codes: replace the list (empty list = deliver everywhere in India).
-      const list = Array.from(new Set(get("pins").split(/[^0-9]+/).filter((x) => /^[1-9][0-9]{5}$/.test(x))));
-      const del = await db.from("serviceable_pincodes").delete().neq("pincode", "000000");
-      if (del.error) throw del.error;
+      // Add the new PIN codes first, then remove the ones no longer listed.
+      // If anything fails halfway, the list is never left empty by accident (empty means all India).
       if (list.length) {
-        const ins = await db.from("serviceable_pincodes").insert(list.map((pincode) => ({ pincode })));
-        if (ins.error) throw ins.error;
+        const up = await db.from("serviceable_pincodes").upsert(
+          list.map((pincode) => ({ pincode })),
+          { onConflict: "pincode", ignoreDuplicates: true },
+        );
+        if (up.error) throw up.error;
+        const del = await db.from("serviceable_pincodes").delete().not("pincode", "in", `(${list.join(",")})`);
+        if (del.error) throw del.error;
+      } else {
+        const del = await db.from("serviceable_pincodes").delete().neq("pincode", "000000");
+        if (del.error) throw del.error;
       }
       flash("Settings saved. Publish changes to update the website.");
       await load();
@@ -169,7 +187,8 @@ export function Settings({ db, flash }: SectionProps) {
           </div>
           <div className="field field--full">
             <label htmlFor="st-pins">Serviceable PIN codes (comma separated, leave blank for all India)</label>
-            <textarea id="st-pins" name="pins" rows={3} className="input" defaultValue={pins} key={pins} />
+            <textarea id="st-pins" name="pins" rows={3} className="input" defaultValue={pins} key={pins} placeholder="e.g. 380009, 380015, 400001" />
+            <small>Only these PIN codes can check out. Leave it empty to deliver everywhere in India.</small>
           </div>
         </div>
         <label className="check">
@@ -244,7 +263,7 @@ export function Settings({ db, flash }: SectionProps) {
       <form className="card form" onSubmit={addAdmin}>
         <h2 className="form__title">Admin access</h2>
         <p className="muted">
-          These emails get full admin access when they sign in at /admin with an emailed login link{admins.length ? ":" : ": none yet."}
+          These emails get full admin access when they sign in at /admin{admins.length ? ":" : ": none yet."}
         </p>
         {admins.length ? (
           <ul className="plain-list">

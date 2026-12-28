@@ -21,9 +21,15 @@ export function OrderConfirmation() {
     return (
       <div className="empty">
         <h2>We could not find that order</h2>
-        <Link href="/account" className="btn btn-primary">
-          View my orders
-        </Link>
+        <p className="muted">If you paid, your confirmation email has the order number. Contact us and we will help.</p>
+        <div className="form__actions">
+          <Link href="/account" className="btn btn-primary">
+            View my orders
+          </Link>
+          <Link href="/contact" className="btn btn-ghost">
+            Contact us
+          </Link>
+        </div>
       </div>
     );
   }
@@ -34,7 +40,7 @@ export function OrderConfirmation() {
       <Icon name="check" size={34} />
       <h2>Thank you, {order.customer.name.split(" ")[0]}.</h2>
       <p>
-        Order <b>{order.id}</b> {preview ? "was placed as a preview (no payment taken)." : "is confirmed."} We will keep you updated at {order.customer.email}.
+        Order <b>{order.id}</b> {preview ? "was placed as a preview (no payment taken)." : "is confirmed and paid."} We will keep you updated at {order.customer.email}.
       </p>
       <ul className="summary__lines">
         {order.lines.map((l) => (
@@ -47,7 +53,10 @@ export function OrderConfirmation() {
         ))}
       </ul>
       <p className="confirm__total">
-        Total paid <b>{formatINR(order.total)}</b>
+        {preview ? "Order total" : "Amount paid"} <b>{formatINR(order.total)}</b>
+      </p>
+      <p className="summary__points">
+        <Icon name="truck" size={18} /> Expected delivery in {site.shipping.deliveryEstimate}.
       </p>
       <p className="summary__points">
         <Icon name="gift" size={18} />{" "}

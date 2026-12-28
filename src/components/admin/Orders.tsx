@@ -22,10 +22,12 @@ type Order = {
 };
 
 const FLOW = ["paid", "packed", "shipped", "delivered", "cancelled", "refunded"];
+const CLOSED = ["cancelled", "refunded"];
 
 export function Orders({ db, flash }: SectionProps) {
   const [filter, setFilter] = useState("open");
   const [orders, setOrders] = useState<Order[] | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     let q = db
@@ -36,7 +38,8 @@ export function Orders({ db, flash }: SectionProps) {
     if (filter === "open") q = q.in("status", ["paid", "packed", "shipped"]);
     else if (filter === "done") q = q.in("status", ["delivered", "cancelled", "refunded"]);
     else if (filter === "unpaid") q = q.in("status", ["pending", "failed"]);
-    const { data } = await q;
+    const { data, error } = await q;
+    setLoadError(error ? errText(error) : null);
     setOrders((data ?? []) as Order[]);
   }, [db, filter]);
 
@@ -44,10 +47,31 @@ export function Orders({ db, flash }: SectionProps) {
     void load();
   }, [load]);
 
-  const update = async (o: Order, patch: { status?: string; tracking_url?: string | null }) => {
-    const { error } = await db.from("orders").update(patch).eq("id", o.id);
+  // Status changes go through the database so cancelling or refunding puts stock back and reverses points exactly once.
+  const setStatus = async (o: Order, status: string) => {
+    if (CLOSED.includes(status)) {
+      const ok = window.confirm(
+        `${status === "cancelled" ? "Cancel" : "Mark as refunded"} order ${o.order_number}?\n\nStock goes back on the shelf and any KC Circle points from this order are reversed. This does not send money back: refund ${formatINR(o.total)} from your Razorpay dashboard. This cannot be undone.`,
+      );
+      if (!ok) {
+        await load();
+        return;
+      }
+    }
+    const { error } = await db.rpc("admin_set_order_status", { p_order: o.id, p_status: status });
+    if (error) {
+      flash(errText(error));
+      await load();
+      return;
+    }
+    flash(`Order ${o.order_number} is now ${status}`);
+    await load();
+  };
+
+  const setTracking = async (o: Order, tracking_url: string | null) => {
+    const { error } = await db.from("orders").update({ tracking_url }).eq("id", o.id);
     if (error) return flash(errText(error));
-    flash(`Order ${o.order_number} updated`);
+    flash(`Tracking link saved for ${o.order_number}`);
     await load();
   };
 
@@ -64,7 +88,14 @@ export function Orders({ db, flash }: SectionProps) {
           { id: "all", label: "All" },
         ]}
       />
-      {!orders ? (
+      {loadError ? (
+        <div className="card empty" role="alert">
+          <p>Could not load orders: {loadError}</p>
+          <button type="button" className="btn btn-ghost" onClick={() => void load()}>
+            Try again
+          </button>
+        </div>
+      ) : !orders ? (
         <div className="empty" aria-busy="true">
           Loading…
         </div>
@@ -94,27 +125,31 @@ export function Orders({ db, flash }: SectionProps) {
                   {o.points_redeemed ? ` · ${o.points_redeemed} points used (−${formatINR(o.discount)})` : ""}
                 </dd>
               </dl>
-              {o.status !== "pending" && o.status !== "failed" ? (
+              {o.status === "pending" || o.status === "failed" ? (
+                <p className="muted" style={{ marginTop: 12 }}>
+                  {o.status === "pending" ? "Payment not completed yet. Nothing to ship." : "Payment failed or was cancelled. Nothing to ship."}
+                </p>
+              ) : (
                 <div className="admin-row-actions" style={{ marginTop: 12 }}>
-                  <StatusSelect label={`Status for ${o.order_number}`} value={o.status} options={FLOW} onChange={(v) => void update(o, { status: v })} />
+                  <StatusSelect label={`Status for ${o.order_number}`} value={o.status} options={CLOSED.includes(o.status) ? CLOSED : FLOW} onChange={(v) => void setStatus(o, v)} />
                   <input
                     className="input input--sm"
-                    placeholder="Tracking link"
+                    placeholder="Paste tracking link"
                     defaultValue={o.tracking_url ?? ""}
                     aria-label={`Tracking link for ${o.order_number}`}
                     onBlur={(e) => {
                       const v = e.target.value.trim() || null;
-                      if (v !== o.tracking_url) void update(o, { tracking_url: v });
+                      if (v !== o.tracking_url) void setTracking(o, v);
                     }}
                   />
                 </div>
-              ) : null}
+              )}
             </article>
           ))}
         </div>
       ) : (
         <div className="card empty">
-          <p>No orders here yet. Paid Razorpay orders show up automatically.</p>
+          <p>{filter === "open" ? "Nothing to fulfil right now. Paid orders show up here automatically." : "No orders here yet."}</p>
         </div>
       )}
     </>
